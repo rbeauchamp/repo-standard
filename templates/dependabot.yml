@@ -1,5 +1,5 @@
-# Place at .github/dependabot.yml and replace reviewers with your GitHub handle(s).
-# Weekly automated updates for SHA-pinned GitHub Actions (7-day routine cooldown; security updates remain immediate).
+# Place at .github/dependabot.yml; reviewer assignment comes from .github/CODEOWNERS (Dependabot retired reviewers: on 2025-08-08).
+# Weekly automated updates for SHA-pinned GitHub Actions (7-day version-update cooldown; GitHub does not generate Dependabot security updates for SHA-pinned Actions).
 version: 2
 updates:
   - package-ecosystem: "github-actions"
@@ -12,8 +12,6 @@ updates:
     labels:
       - "dependencies"
       - "ci"
-    reviewers:
-      - "your-github-handle"
     commit-message:
       prefix: "ci"
     groups:
