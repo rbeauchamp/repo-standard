@@ -1,0 +1,63 @@
+# Canonical v2 vandv validation configuration for rbeauchamp/repo-standard.
+# `vandv` reads `.vandv.yaml` from the trusted default branch (`main`) and strips `commands.*`
+# unless `allow_repo_commands: true` is explicitly set there.
+allow_repo_commands: true
+
+commands:
+  verify: |
+    set -eu
+    sh -n scripts/check-repo.sh
+    if command -v shellcheck >/dev/null 2>&1; then
+      shellcheck -s sh scripts/check-repo.sh
+    fi
+    sh scripts/check-repo.sh
+    if command -v actionlint >/dev/null 2>&1; then
+      actionlint .github/workflows/*.yml templates/auto-assign-issue.yml
+    fi
+
+lint:
+  covered_by_verify: true
+
+verify:
+  instructions: |
+    `rbeauchamp/repo-standard` (Stage 1) publishes a Draft 2020-12 JSON Schema
+    (`schema/repo-standard.schema.json`), declarative JSON policy manifests (`.repo-standard.json`,
+    `templates/repo-standard.json`), normative documentation (`docs/standard/*.md`), canonical
+    templates (`templates/*`), workflows (`.github/workflows/*.yml`), and a Tier-2 POSIX/jq
+    validator (`scripts/check-repo.sh`). `commands.verify` runs `sh -n`, `shellcheck -s sh`
+    (when installed), `sh scripts/check-repo.sh` (full JSON Schema + cross-axis manifest +
+    workflow + v2 `.vandv.yaml` + fence-aware relative Markdown link + zero-leak checks), and
+    `actionlint` (when installed).
+    Decide each claim by what the change alters:
+    1. Whenever a change modifies `schema/repo-standard.schema.json`, `.repo-standard.json`,
+       `.vandv.yaml`, `scripts/check-repo.sh`, `.github/workflows/*`, or `templates/*`, drive
+       both positive and fail-closed refusal fixtures via `sh scripts/check-repo.sh --check-manifest`
+       in a disposable temporary directory (removing it afterward) and report exact commands and exit codes.
+    2. Pure prose edits to plain Markdown documentation files (`README.md`, `INTENT.md`,
+       `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, `AGENTS.md`,
+       `docs/standard/*.md`, `templates/README.md`) already exhaustively checked for internal
+       links and leak hygiene by `commands.verify` carry no runtime surface and report `no-surface`.
+  no_surface: proceed
+  no_surface_fast_path:
+    mode: exhaustive-deterministic
+    allow_paths:
+      - README.md
+      - INTENT.md
+      - CONTRIBUTING.md
+      - SECURITY.md
+      - CODE_OF_CONDUCT.md
+      - CHANGELOG.md
+      - AGENTS.md
+      - docs/standard/*.md
+      - templates/README.md
+    require_reason: true
+  tests_as_evidence:
+    policy: forbid
+    list_command: |
+      set -eu
+      find . -maxdepth 4 \( -name '*Test*.lean' -o -name 'test_*.py' -o -name '*_test.py' -o -name '*_test.sh' -o -name 'tests' \) \
+        -not -path './.git/*' -not -path './.lake/*'
+
+pr:
+  template: .github/pull_request_template.md
+  appendix: minimal

@@ -1,0 +1,6 @@
+# Place at .github/ISSUE_TEMPLATE/config.yml and replace <owner>/<repo>.
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security or soundness vulnerability privately
+    url: https://github.com/<owner>/<repo>/security/advisories/new
+    about: Report a vulnerability or soundness bypass covered by SECURITY.md privately to the maintainer.

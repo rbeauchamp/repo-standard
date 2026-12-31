@@ -1,0 +1,56 @@
+# Canonical v2 vandv configuration starter (place at repository root as .vandv.yaml).
+# Zero retired v1 keys (`commands.test`, `lint.covered_by_test`, `auto_fix.test`, `heavy_steps.test`).
+allow_repo_commands: true
+
+commands:
+  verify: |
+    set -eu
+    lake build --wfail
+    env -u REGULA_FULL lake lint
+    (
+      cd specification
+      lake build --wfail
+      env -u REGULA_FULL lake lint
+      lake build --wfail spec-check
+      lake exe spec-check
+    )
+
+lint:
+  covered_by_verify: true
+
+verify:
+  instructions: |
+    Decide each claim by what the change alters:
+    1. Whenever a change touches CLI, shell, FFI, or runtime entrypoints not settled by a kernel
+       proof, drive both positive and fail-closed refusal cases in a fresh disposable directory
+       and report exact commands, exit codes, and observed output.
+    2. Pure proof, specification, or plain Markdown documentation changes already settled by
+       `commands.verify` report `no-surface`.
+  no_surface: proceed
+  no_surface_fast_path:
+    mode: exhaustive-deterministic
+    allow_paths:
+      - README.md
+      - INTENT.md
+      - CONTRIBUTING.md
+      - SECURITY.md
+      - CODE_OF_CONDUCT.md
+      - CHANGELOG.md
+    require_reason: true
+  tests_as_evidence:
+    # For `verification: lean-core-tested-shell`, set `policy: allow` and omit `list_command`.
+    policy: forbid
+    list_command: |
+      set -eu
+      find . -maxdepth 4 \( -name '*Test*.lean' -o -name 'test_*.py' -o -name '*_test.py' -o -name 'tests' \) \
+        -not -path './.git/*' -not -path './.lake/*' -not -path './specification/.lake/*'
+
+pr:
+  template: .github/pull_request_template.md
+  appendix: minimal
+
+heavy_steps:
+  verify:
+    memory: 8GiB
+    limit: none; update with measured clean-build peak before landing
+    timeout: 15m
