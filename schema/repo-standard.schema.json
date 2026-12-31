@@ -295,7 +295,7 @@
             "forbidden",
             "optional"
           ],
-          "description": "Whether repo-root AGENTS.md is required, forbidden (root plugin.json packages), or optional (personal profile README)."
+          "description": "Whether repo-root AGENTS.md is required, forbidden (root plugin.json packages or nested-manifest plugins preventing cross-context auto-loading), or optional (personal profile README)."
         },
         "semver_releases": {
           "type": "boolean",
@@ -888,10 +888,7 @@
           "traits": {
             "properties": {
               "plugin_layout": {
-                "enum": [
-                  "none",
-                  "nested-manifest"
-                ]
+                "const": "none"
               }
             }
           },
@@ -912,6 +909,33 @@
             "properties": {
               "root_agents_md": {
                 "const": "required"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "traits": {
+            "properties": {
+              "plugin_layout": {
+                "const": "nested-manifest"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "traits": {
+            "properties": {
+              "root_agents_md": {
+                "enum": [
+                  "required",
+                  "forbidden"
+                ]
               }
             }
           }

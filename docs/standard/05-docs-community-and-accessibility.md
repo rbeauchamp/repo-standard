@@ -21,7 +21,7 @@ Great engineering fails if newcomers, reviewers, or license scanners cannot quic
 | `.github/ISSUE_TEMPLATE/config.yml` | Required on `public-oss` (`community_docs`: `standard` or `full`) | Surfaces a prominent contact link to GitHub Private Vulnerability Reporting ([`templates/ISSUE_TEMPLATE-config.yml`](../../templates/ISSUE_TEMPLATE-config.yml)). |
 | `CHANGELOG.md` | Required whenever `traits.semver_releases: true` | Keep a Changelog 1.1.0 + Semantic Versioning 2.0.0, updated atomically in the release-prep PR right before tagging `vX.Y.Z`. |
 | `GOVERNANCE.md` & `SUPPORT.md` | Optional (`community_docs: full`) | Adds explicit escalation/decision governance and support/troubleshooting boundaries for high-adoption tools (`rbeauchamp/hard-to-vary`, `rbeauchamp/vandv`). |
-| `AGENTS.md` / `rules/AGENTS.md` | Driven by `traits.root_agents_md` | Repo-root `AGENTS.md` is required on non-plugin code/schema repos, **forbidden** on root-`plugin.json` plugins (use `rules/AGENTS.md` without YAML frontmatter for always-on rules and `CONTRIBUTING.md` for repo guidance). |
+| `AGENTS.md` / `rules/AGENTS.md` | Driven by `traits.root_agents_md` ([`02-profiles-and-exceptions.md`](02-profiles-and-exceptions.md)) | Repo-root `AGENTS.md` is required on `plugin_layout: none` non-profile repos, **forbidden** on root-`plugin.json` plugins (use `rules/AGENTS.md` without YAML frontmatter for always-on rules and `CONTRIBUTING.md` for repo guidance), and either `required` or `forbidden` on `nested-manifest` plugins. |
 
 ## 3. Accessible-First Layered Writing & README Structure
 

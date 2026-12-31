@@ -203,8 +203,10 @@ validate_manifest() {
              then "\($file): plugin surface requires non-none plugin_layout" else empty end),
             (if ($t.plugin_layout | in_list(["root-manifest-with-rules", "root-manifest-skills-only"])) and $t.root_agents_md != "forbidden"
              then "\($file): root plugin.json layout requires root_agents_md=forbidden" else empty end),
-            (if ($t.plugin_layout | in_list(["none", "nested-manifest"])) and $p.surface != "profile-docs" and $t.root_agents_md != "required"
-             then "\($file): non-root-plugin code surface requires root_agents_md=required" else empty end),
+            (if $t.plugin_layout == "none" and $p.surface != "profile-docs" and $t.root_agents_md != "required"
+             then "\($file): plugin_layout=none on non-profile-docs surface requires root_agents_md=required" else empty end),
+            (if $t.plugin_layout == "nested-manifest" and ($t.root_agents_md | in_list(["required", "forbidden"]) | not)
+             then "\($file): plugin_layout=nested-manifest requires root_agents_md in [required, forbidden]" else empty end),
             (if $t.semver_releases == false and $t.slsa_provenance != false
              then "\($file): semver_releases=false requires slsa_provenance=false" else empty end),
             (if $t.self_hosted_macos_runner == true and $t.slsa_provenance != false
@@ -273,6 +275,7 @@ for req in \
   .github/workflows/scorecard.yml \
   scripts/check-repo.sh \
   templates/README.md \
+  templates/dependabot.yml \
   templates/repo-standard.json \
   templates/vandv.yaml; do
   if [ ! -f "${REPO_ROOT}/${req}" ] || [ -L "${REPO_ROOT}/${req}" ]; then
@@ -360,6 +363,29 @@ for wf in "${REPO_ROOT}"/.github/workflows/*.yml "${REPO_ROOT}/templates/auto-as
   if [ -n "$wf_errs" ]; then
     printf '%s\n' "$wf_errs" >&2
     fail "workflow hygiene failed: ${wf_rel}"
+  fi
+done
+
+# 3b. Dependabot v2 hygiene (reject retired reviewers: key; use .github/CODEOWNERS)
+for df in "${REPO_ROOT}/.github/dependabot.yml" "${REPO_ROOT}/templates/dependabot.yml"; do
+  [ -f "$df" ] || continue
+  df_rel="${df#"${REPO_ROOT}/"}"
+  if ! df_errs="$(awk -v df="$df_rel" '
+    /^[[:space:]]*#/ || /^[[:space:]]*$/ { next }
+    {
+      line = $0
+      sub(/[[:space:]]+#.*$/, "", line)
+      if (line ~ /^[[:space:]]*(-[[:space:]]*)?(reviewers|"reviewers"|\047reviewers\047)[[:space:]]*:([[:space:]]|$)/ || line ~ /[{,][[:space:]]*(reviewers|"reviewers"|\047reviewers\047)[[:space:]]*:([[:space:]]|$)/) {
+        printf "%s:%d: retired Dependabot key reviewers: detected (use .github/CODEOWNERS)\n", df, NR
+      }
+    }
+  ' "$df")"; then
+    fail "awk dependabot scan failed: ${df_rel}"
+    continue
+  fi
+  if [ -n "$df_errs" ]; then
+    printf '%s\n' "$df_errs" >&2
+    fail "dependabot hygiene failed: ${df_rel}"
   fi
 done
 

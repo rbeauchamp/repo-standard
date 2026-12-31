@@ -1,5 +1,6 @@
 # Weekly automated updates for SHA-pinned GitHub Actions.
-# Cooldown waits 7 days on routine updates (security updates remain immediate).
+# Reviewer assignment is handled by .github/CODEOWNERS (Dependabot retired reviewers: on 2025-08-08).
+# Cooldown waits 7 days on version updates (GitHub does not generate Dependabot security updates for SHA-pinned Actions).
 version: 2
 updates:
   - package-ecosystem: "github-actions"
@@ -12,8 +13,6 @@ updates:
     labels:
       - "dependencies"
       - "ci"
-    reviewers:
-      - "rbeauchamp"
     commit-message:
       prefix: "ci"
     groups:
